@@ -123,6 +123,7 @@
     buildWall();
     editPanel();
     scheduleBar();
+    renderBdayCard();
   }
 
   /* ===================================================================
@@ -454,20 +455,49 @@
   }
 
   /* ===================================================================
-   * PINK WIPE → SECRET MAIL
+   * WISH TRANSITIONS → SECRET MAIL (3 random festive styles)
+   * Each tap picks a different style: confetti burst, balloons, or hearts rain
    * =================================================================== */
+  const WISH_STYLES = ["confetti", "balloons", "hearts"];
+  const FESTIVE_EMOJIS = {
+    confetti: ["🎉", "✨", "💛", "🧡", "🎊", "⭐"],
+    balloons: ["🎈", "🎈", "🎈", "🎁", "🎈", "🎀"],
+    hearts: ["💗", "❤️", "💛", "💕", "💝", "💗"]
+  };
+
   function pinkWipeToMail(name) {
-    const wipe = el("div", { class: "pink-wipe" },
-      el("span", { class: "pw-heart", text: "💌" })
-    );
+    // pick a random style each time — "تنويع"
+    const style = WISH_STYLES[Math.floor(Math.random() * WISH_STYLES.length)];
+    const emojis = FESTIVE_EMOJIS[style];
+
+    const wipe = el("div", { class: "wish-wipe wish-wipe--" + style });
+
+    // add festive particles based on the chosen style
+    const count = style === "balloons" ? 7 : 12;
+    for (let i = 0; i < count; i++) {
+      const e = emojis[i % emojis.length];
+      const left = 5 + Math.random() * 90;
+      const delay = (Math.random() * 0.4).toFixed(2);
+      const dur = (1.0 + Math.random() * 0.8).toFixed(2);
+      const size = 20 + Math.floor(Math.random() * 18);
+      wipe.append(el("span", {
+        class: "ww-particle",
+        text: e,
+        style: `left:${left}%;animation-delay:${delay}s;animation-duration:${dur}s;font-size:${size}px`
+      }));
+    }
+
+    // a big center emoji for extra flair
+    wipe.append(el("span", { class: "ww-center", text: "💌" }));
+
     document.body.append(wipe);
-    // force layout, then animate
     void wipe.offsetWidth;
-    wipe.classList.add("pw-go");
-    setTimeout(() => {
-      openMailFor(name);
-    }, 480);
-    setTimeout(() => wipe.remove(), 1100);
+    wipe.classList.add("ww-go");
+
+    // navigate to mail at the peak of the transition
+    setTimeout(() => { openMailFor(name); }, 520);
+    // clean up after particles finish
+    setTimeout(() => wipe.remove(), 1400);
   }
 
   /* ---------- wish mode ----------
@@ -821,6 +851,137 @@
   }
 
   /* ===================================================================
+   * 3. BIG BIRTHDAY-TODAY CARD (home page hero, separate from the top bar)
+   *    Shows a big celebratory card for everyone whose birthday is TODAY.
+   *    Tap "Write a wish" -> reuses the pink-wipe mail flow.
+   *    Dismissible (×) per day, per name (localStorage). Stays gone until
+   *    the day rolls over or another person's birthday starts.
+   * =================================================================== */
+  let bdayCardEl = null, bdayCardTimer = null;
+
+  const BCARD_KEY = "meisBdayCardDismissed";
+
+  function bcardDismissedKey(name) {
+    const d = new Date().toLocaleDateString("en-CA", { timeZone: TZ });
+    return `${d}|${norm(name)}`;
+  }
+  function isBdayCardDismissed(name) {
+    try { return JSON.parse(localStorage.getItem(BCARD_KEY) || "{}")[bcardDismissedKey(name)] === true; }
+    catch (e) { return false; }
+  }
+  function dismissBdayCard(name) {
+    try {
+      const all = JSON.parse(localStorage.getItem(BCARD_KEY) || "{}");
+      all[bcardDismissedKey(name)] = true;
+      localStorage.setItem(BCARD_KEY, JSON.stringify(all));
+    } catch (e) {}
+  }
+
+  function findTodayPeople() {
+    return BIRTHDAYS.filter(p => {
+      const md = parseMD(p.birthday);
+      return md && isBirthdayToday(md, TZ) && !isBdayCardDismissed(p.name);
+    });
+  }
+
+  function buildBdayCard() {
+    if (bdayCardEl) return bdayCardEl;
+    bdayCardEl = el("div", { id: "bdayTodayCard", class: "bday-today", "aria-live": "polite" });
+    return bdayCardEl;
+  }
+
+  function renderBdayCard() {
+    const home = document.getElementById("home");
+    if (!home) return;
+    const card = buildBdayCard();
+    const people = findTodayPeople();
+
+    if (!people.length) {
+      if (card.parentNode) card.remove();
+      card.replaceChildren();
+      if (bdayCardTimer) { clearInterval(bdayCardTimer); bdayCardTimer = null; }
+      return;
+    }
+
+    // insert at the very top of the home page content (above the grid)
+    const page = home.querySelector(".page");
+    if (page && card.parentNode !== page) page.prepend(card);
+
+    // build a card for each today-birthday person (usually one, but handle many)
+    card.replaceChildren();
+    people.forEach((p, idx) => {
+      const md = parseMD(p.birthday);
+      const first = (p.name || "").split(/\s+/)[0] || "friend";
+
+      const photo = el("div", { class: "btc-photo" });
+      if (p.photo) {
+        const img = el("img", { alt: p.name, loading: "lazy", referrerpolicy: "no-referrer", decoding: "async" });
+        img.src = p.photo;
+        applyFrame(img, p);
+        img.onerror = () => photo.replaceChildren(el("span", { class: "btc-photo-empty", text: "🎂" }));
+        photo.append(img);
+      } else {
+        photo.append(el("span", { class: "btc-photo-empty", text: "🎂" }));
+      }
+
+      const close = el("button", {
+        class: "btc-close", type: "button", "aria-label": "Dismiss birthday card", text: "✕",
+        onclick: e => {
+          e.stopPropagation();
+          dismissBdayCard(p.name);
+          // graceful exit
+          const slide = card.cloneNode(true);
+          card.replaceWith(slide);
+          requestAnimationFrame(() => slide.classList.add("btc-gone"));
+          setTimeout(() => {
+            slide.remove();
+            renderBdayCard();
+            if (!calm) confettiBurst(["✨"]);
+          }, 420);
+        }
+      });
+
+      const wishBtn = el("button", {
+        class: "btc-wish", type: "button",
+        onclick: e => { e.stopPropagation(); playClick(); pinkWipeToMail(p.name); }
+      },
+        el("span", { class: "btc-wish-icon", "aria-hidden": "true", text: "💌" }),
+        el("span", { text: "Write a wish" })
+      );
+
+      const person = el("div", {
+        class: "btc-person" + (people.length > 1 ? " is-multi" : ""),
+        style: `--i:${idx}`,
+        role: "group", "aria-label": `${p.name}'s birthday today`
+      },
+        photo,
+        el("div", { class: "btc-body" },
+          el("span", { class: "btc-eyebrow", text: "🎈 TODAY'S BIRTHDAY" }),
+          el("h2", { class: "btc-name", text: p.name }),
+          el("p", { class: "btc-sub", text: `It's ${first}'s day — say something nice.` }),
+          wishBtn
+        ),
+        close
+      );
+      card.append(person);
+    });
+
+    // keep the (hidden, since it's today) countdown fresh + re-check dismissal
+    if (!bdayCardTimer) {
+      bdayCardTimer = setInterval(() => {
+        // if the day rolled over, re-render (cleans stale dismissal keys)
+        renderBdayCard();
+      }, 60_000);
+    }
+
+    // confetti once when it first appears
+    if (!card.dataset.cheered) {
+      card.dataset.cheered = "1";
+      if (!calm) confettiBurst(["🎉", "💗", "✨", "🎈"]);
+    }
+  }
+
+  /* ===================================================================
    * BOOT
    * =================================================================== */
   if (document.readyState === "loading") {
@@ -839,6 +1000,8 @@
       if (d !== lastDay) { lastDay = d; renderFolders(); }
       refreshWallNext();
     }
+    // big birthday-today card: refresh in case a birthday started/ended
+    renderBdayCard();
   }, 60_000);
 
   // Re-draw thread when fonts / images settle
