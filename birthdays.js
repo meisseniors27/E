@@ -455,20 +455,49 @@
   }
 
   /* ===================================================================
-   * PINK WIPE → SECRET MAIL
+   * WISH TRANSITIONS → SECRET MAIL (3 random festive styles)
+   * Each tap picks a different style: confetti burst, balloons, or hearts rain
    * =================================================================== */
+  const WISH_STYLES = ["confetti", "balloons", "hearts"];
+  const FESTIVE_EMOJIS = {
+    confetti: ["🎉", "✨", "💛", "🧡", "🎊", "⭐"],
+    balloons: ["🎈", "🎈", "🎈", "🎁", "🎈", "🎀"],
+    hearts: ["💗", "❤️", "💛", "💕", "💝", "💗"]
+  };
+
   function pinkWipeToMail(name) {
-    const wipe = el("div", { class: "pink-wipe" },
-      el("span", { class: "pw-heart", text: "💌" })
-    );
+    // pick a random style each time — "تنويع"
+    const style = WISH_STYLES[Math.floor(Math.random() * WISH_STYLES.length)];
+    const emojis = FESTIVE_EMOJIS[style];
+
+    const wipe = el("div", { class: "wish-wipe wish-wipe--" + style });
+
+    // add festive particles based on the chosen style
+    const count = style === "balloons" ? 7 : 12;
+    for (let i = 0; i < count; i++) {
+      const e = emojis[i % emojis.length];
+      const left = 5 + Math.random() * 90;
+      const delay = (Math.random() * 0.4).toFixed(2);
+      const dur = (1.0 + Math.random() * 0.8).toFixed(2);
+      const size = 20 + Math.floor(Math.random() * 18);
+      wipe.append(el("span", {
+        class: "ww-particle",
+        text: e,
+        style: `left:${left}%;animation-delay:${delay}s;animation-duration:${dur}s;font-size:${size}px`
+      }));
+    }
+
+    // a big center emoji for extra flair
+    wipe.append(el("span", { class: "ww-center", text: "💌" }));
+
     document.body.append(wipe);
-    // force layout, then animate
     void wipe.offsetWidth;
-    wipe.classList.add("pw-go");
-    setTimeout(() => {
-      openMailFor(name);
-    }, 480);
-    setTimeout(() => wipe.remove(), 1100);
+    wipe.classList.add("ww-go");
+
+    // navigate to mail at the peak of the transition
+    setTimeout(() => { openMailFor(name); }, 520);
+    // clean up after particles finish
+    setTimeout(() => wipe.remove(), 1400);
   }
 
   /* ---------- wish mode ----------
