@@ -123,6 +123,7 @@
     buildWall();
     editPanel();
     scheduleBar();
+    watchTodayCard();
   }
 
   /* ===================================================================
@@ -818,6 +819,101 @@
       o.connect(g); g.connect(actx.destination);
       o.start(); o.stop(actx.currentTime + 0.09);
     } catch (e) {}
+  }
+
+  /* ===================================================================
+   * 3. BIRTHDAY-TODAY CARD (big card on the home screen)
+   *    Shows once per visit, the first time the visitor lands on Home
+   *    (after the vault). Tap "Write a wish" -> secret mail, or dismiss.
+   *    To preview it any day, open the site with  ?testbday=Eyad Taha
+   * =================================================================== */
+  const TESTBDAY = (new URLSearchParams(location.search).get("testbday") || "").trim();
+  function todayPeople() {
+    if (TESTBDAY) { const p = BIRTHDAYS.find(b => namesMatch(b.name, TESTBDAY)); return p ? [p] : []; }
+    return BIRTHDAYS.filter(p => { const md = parseMD(p.birthday); return md && isBirthdayToday(md, TZ); });
+  }
+  function watchTodayCard() {
+    const queue = todayPeople();
+    if (!queue.length) return;
+    const tick = setInterval(() => {
+      const home = document.getElementById("home"), vault = document.getElementById("welcomeOverlay");
+      const vaultGone = !vault || vault.classList.contains("gone") || !document.body.contains(vault);
+      if (vaultGone && home && home.classList.contains("on") && !home.classList.contains("incoming") &&
+          !document.body.classList.contains("busy")) {
+        clearInterval(tick);
+        showTodayCard(queue);
+      }
+    }, 350);
+  }
+  function showTodayCard(queue) {
+    const p = queue.shift();
+    if (!p || document.getElementById("bdToday")) return;
+    const full = String(p.name || "").trim(), parts = full.split(/\s+/), first = parts[0] || full;
+    const rest = parts.slice(1).join(" ");
+
+    const photo = el("div", { class: "bdt-photo" });
+    if (p.photo) {
+      const img = el("img", { alt: full, decoding: "async", referrerpolicy: "no-referrer" });
+      img.style.objectPosition = framePos(p);
+      img.onerror = () => photo.replaceChildren(el("span", { class: "bdt-noimg", text: "🎂" }));
+      img.src = p.photo;
+      photo.append(img);
+    } else photo.append(el("span", { class: "bdt-noimg", text: "🎂" }));
+
+    const ring = el("div", { class: "bdt-ring" },
+      photo,
+      el("span", { class: "bdt-em e1", text: "🎈", "aria-hidden": "true" }),
+      el("span", { class: "bdt-em e2", text: "🎉", "aria-hidden": "true" }),
+      el("span", { class: "bdt-em e3", text: "✨", "aria-hidden": "true" }),
+      el("span", { class: "bdt-pill", text: "TODAY" })
+    );
+
+    const nameEl = el("h2", { class: "bdt-name", "aria-label": first });
+    [...first].forEach((ch, i) => nameEl.append(el("span", { class: "bdt-l", style: "--i:" + i, text: ch, "aria-hidden": "true" })));
+
+    const go = el("button", { class: "bdt-go", type: "button", text: "Write a wish 💌" });
+    const later = el("button", { class: "bdt-later", type: "button", text: "Maybe later" });
+    const x = el("button", { class: "bdt-x", type: "button", "aria-label": "Close", text: "✕" });
+    const fx = el("div", { class: "bdt-fx", "aria-hidden": "true" });
+
+    const card = el("div", { class: "bdt-card" },
+      x,
+      el("div", { class: "bdt-tag", text: "🎂 BIRTHDAY TODAY" }),
+      ring,
+      el("p", { class: "bdt-hb", text: "Happy Birthday" }),
+      nameEl,
+      rest ? el("p", { class: "bdt-full", text: rest }) : null,
+      el("p", { class: "bdt-sub", text: "Make their day. Send a wish." }),
+      el("div", { class: "bdt-btns" }, go, later)
+    );
+    const ov = el("div", { id: "bdToday", class: "bdt", role: "dialog", "aria-modal": "true", "aria-label": first + "'s birthday today" }, fx, card);
+
+    function onKey(e) { if (e.key === "Escape") { e.stopPropagation(); close(); } }
+    function close(after) {
+      document.removeEventListener("keydown", onKey, true);
+      ov.classList.add("bdt-out");
+      setTimeout(() => {
+        ov.remove();
+        if (typeof after === "function") after();
+        else if (queue.length) setTimeout(() => showTodayCard(queue), 350);
+      }, calm ? 0 : 380);
+    }
+    go.addEventListener("click", () => { playClick(); close(() => pinkWipeToMail(p.name)); });
+    later.addEventListener("click", () => close());
+    x.addEventListener("click", () => close());
+    ov.addEventListener("click", e => { if (e.target === ov || e.target === fx) close(); });
+    document.addEventListener("keydown", onKey, true);
+    document.body.append(ov);
+    go.focus({ preventScroll: true });
+
+    if (!calm) {
+      const E = ["🎉", "🎂", "✨", "💗", "🎈", "🥳", "💛"];
+      for (let i = 0; i < 38; i++) {
+        fx.append(el("span", { class: "bdt-c", text: E[i % E.length],
+          style: `left:${(Math.random() * 100).toFixed(1)}%;font-size:${(18 + Math.random() * 20).toFixed(0)}px;animation-duration:${(3.4 + Math.random() * 2.8).toFixed(2)}s;animation-delay:${(0.5 + Math.random() * 2.2).toFixed(2)}s` }));
+      }
+      setTimeout(() => fx.replaceChildren(), 9000);
+    }
   }
 
   /* ===================================================================
