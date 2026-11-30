@@ -7,3 +7,120 @@
 .polaroid-card:hover .playbadge{transform:translate(-50%,-50%) scale(1.15)}
 #lb video{max-width:92vw;max-height:76vh;border:1px solid rgba(255,255,255,.3);border-radius:16px;box-shadow:0 24px 60px #0009;background:#000}
 #lb video.swap{animation:lbSwap .35s cubic-bezier(.2,.9,.25,1) both}
+
+/* =====================================================================
+   VAULT INTRO v2: locked vault first -> tap -> message emerges -> Enter -> vault opens
+   ===================================================================== */
+.vault-overlay:not(.revealed) .theater-card{animation:none;opacity:0;visibility:hidden;pointer-events:none;transform:scale(.3)}
+.vault-overlay .theater-card{overflow:hidden}
+.vault-overlay.revealed .theater-card{visibility:visible;animation:vcRise 1.25s cubic-bezier(.2,1.1,.3,1) both}
+.vault-overlay.revealed .theater-card::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.38) 50%,transparent 62%);transform:translateX(-130%);animation:vcSweep 1.5s .85s ease-out forwards}
+.vault-overlay.revealed .card-tag{animation:vRise .7s .45s both}
+.vault-overlay.revealed .welcome-title{animation:vTitleIn 1.05s .6s cubic-bezier(.2,.9,.3,1) both}
+.vault-overlay .wsw{display:inline-block;opacity:0;filter:blur(8px);transform:translateY(12px)}
+.vault-overlay.revealed .wsw{animation:vWord .6s calc(var(--i)*55ms + 900ms) cubic-bezier(.2,.8,.3,1) both}
+.vault-overlay.skip .wsw{animation:none;opacity:1;filter:none;transform:none}
+.vault-overlay:not(.ready) .signature-name{opacity:0}
+.vault-overlay.ready .signature-name{animation:vRise .9s both}
+.vault-overlay .theater-card.leaving{pointer-events:none}
+.vault-overlay.revealed .theater-card.leaving{animation:vcLeave 1s cubic-bezier(.5,0,.8,.4) forwards}
+.vault-overlay.revealed .theater-card.leaving::before{animation:none;opacity:0}
+.vault-overlay.revealed .theater-card.leaving .wsw{animation:vWordOut .55s calc(var(--i)*14ms) ease-in forwards}
+.vault-overlay.revealed .theater-card.leaving .welcome-title,.vault-overlay.revealed .theater-card.leaving .card-tag{animation:vWordOut .5s ease-in forwards}
+
+/* idle: pulsing lock + ripples + hint */
+.vault-overlay:not(.waking):not(.unlock) .v-glow{animation:vIdleGlow 2.4s ease-in-out infinite}
+.vault-overlay:not(.waking) #vaultSvg{cursor:pointer}
+.v-ripple{position:absolute;left:50%;top:50%;z-index:3;width:calc(min(96vw,80vh,560px)*.31);aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,200,61,.75);translate:-50% -50%;pointer-events:none;animation:vRipple 2.6s ease-out infinite}
+.v-ripple.r2{animation-delay:1.3s}
+.vault-overlay.waking .v-ripple{animation:none;opacity:0}
+.vault-hint{position:absolute;z-index:7;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 56px);transform:translateX(-50%);padding:10px 22px;border-radius:99px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff3c4;font:800 12px var(--ft);letter-spacing:.3em;text-transform:uppercase;white-space:nowrap;cursor:pointer;animation:vHint 2.2s ease-in-out infinite;transition:opacity .4s}
+.vault-overlay.waking .vault-hint{opacity:0;pointer-events:none;animation:none}
+
+/* tap: wheel clicks, bloom of light, vault steps back behind the card */
+.vault-overlay.waking .v-wheel{animation:vWake 1s cubic-bezier(.3,1.3,.4,1) forwards}
+.vault-overlay.waking:not(.unlock) .v-glow{animation:vGlowFlash 1.2s ease-out forwards}
+.v-bloom{position:absolute;left:50%;top:50%;z-index:3;width:140vmax;height:140vmax;margin:-70vmax 0 0 -70vmax;border-radius:50%;pointer-events:none;opacity:0;transform:scale(.05);background:radial-gradient(circle,rgba(255,231,170,.9),rgba(90,150,255,.35) 30%,transparent 60%)}
+.vault-overlay.waking .v-bloom{animation:vBloom 1.4s ease-out forwards}
+.vault-door{transition:filter .9s ease}
+#vaultSvg{transition:scale .9s cubic-bezier(.2,.8,.2,1)}
+.vault-overlay.revealed:not(.unlock) .vault-door{filter:brightness(.5) blur(2px)}
+.vault-overlay.revealed:not(.unlock) #vaultSvg{scale:.9}
+
+/* the site eases in as the door swings open */
+@keyframes vSiteIn{0%{transform:scale(.9);filter:blur(6px);opacity:.35}100%{transform:none;filter:none;opacity:1}}
+
+@keyframes vcRise{0%{opacity:0;transform:scale(.25) rotateX(40deg);filter:blur(18px)}55%{opacity:1;transform:scale(1.045) rotateX(0);filter:blur(0)}100%{opacity:1;transform:none;filter:none}}
+@keyframes vcSweep{to{transform:translateX(130%)}}
+@keyframes vcLeave{0%{opacity:1;transform:none;filter:none}28%{opacity:1;transform:scale(1.04) translateY(-4px);filter:none}100%{opacity:0;transform:scale(.55) translateY(-70px);filter:blur(16px)}}
+@keyframes vRise{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:none}}
+@keyframes vTitleIn{0%{opacity:0;letter-spacing:.35em;filter:blur(10px)}100%{opacity:1;letter-spacing:.5px;filter:none}}
+@keyframes vWord{0%{opacity:0;filter:blur(8px);transform:translateY(12px)}100%{opacity:1;filter:none;transform:none}}
+@keyframes vWordOut{to{opacity:0;filter:blur(8px);transform:translateY(-14px)}}
+@keyframes vIdleGlow{0%,100%{opacity:.3}50%{opacity:1;filter:drop-shadow(0 0 14px #ffc83d)}}
+@keyframes vRipple{0%{opacity:.85;scale:.5}100%{opacity:0;scale:2.3}}
+@keyframes vHint{0%,100%{opacity:.7;transform:translateX(-50%) translateY(0)}50%{opacity:1;transform:translateX(-50%) translateY(-5px)}}
+@keyframes vWake{0%{transform:rotate(0)}38%{transform:rotate(-42deg)}100%{transform:rotate(0)}}
+@keyframes vGlowFlash{0%{opacity:.4}30%{opacity:1;stroke:#fff;filter:drop-shadow(0 0 22px #ffc83d)}100%{opacity:.5}}
+@keyframes vBloom{0%{opacity:0;transform:scale(.05)}25%{opacity:1}100%{opacity:0;transform:scale(1)}}
+
+/* =====================================================================
+   PAGE TRANSITIONS: colour wipe + emoji + title (same look as the wish wipe, but longer)
+   ===================================================================== */
+.pgwipe{position:fixed;inset:0;z-index:9500;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;text-align:center;color:#fff;background:linear-gradient(135deg,#ff8fb8,#c0392b 50%,#ff8fb8);transform:translateY(100%);clip-path:inset(0 0 100% 0);animation:pgwWipe 2.6s cubic-bezier(.6,0,.3,1) forwards}
+.pgw-em{font-size:clamp(64px,20vw,92px);line-height:1;filter:drop-shadow(0 8px 14px #0006);animation:pgwEm 2.6s both;animation-duration:inherit}
+.pgw-t{font-family:var(--fh);font-weight:900;font-size:clamp(34px,10vw,58px);line-height:1.05;text-shadow:2px 2px 0 #8f1f35,4px 4px 0 #6d1428,6px 8px 16px rgba(0,0,0,.45);animation:pgwT 2.6s both;animation-duration:inherit}
+.pgw-s{font-family:var(--fc);font-size:clamp(24px,6.5vw,32px);font-weight:700;letter-spacing:.02em;text-shadow:0 2px 8px rgba(0,0,0,.35);animation:pgwS 2.6s both;animation-duration:inherit}
+@keyframes pgwWipe{0%{transform:translateY(100%);clip-path:inset(0 0 100% 0)}22%{transform:translateY(0);clip-path:inset(0 0 0 0)}82%{transform:translateY(0);clip-path:inset(0 0 0 0)}100%{transform:translateY(-100%);clip-path:inset(100% 0 0 0)}}
+@keyframes pgwEm{0%,20%{transform:scale(0) rotate(-30deg);opacity:0}32%{transform:scale(1.35) rotate(6deg);opacity:1}40%{transform:scale(1) rotate(0)}82%{transform:scale(1);opacity:1}100%{transform:scale(.7);opacity:0}}
+@keyframes pgwT{0%,28%{opacity:0;transform:translateY(24px);filter:blur(8px)}40%{opacity:1;transform:none;filter:none}82%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+@keyframes pgwS{0%,36%{opacity:0;transform:translateY(16px)}48%{opacity:1;transform:none}82%{opacity:1}100%{opacity:0}}
+
+/* =====================================================================
+   BIRTHDAY-TODAY CARD (home screen)
+   ===================================================================== */
+.bdt{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:16px;padding-top:max(16px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 28%,rgba(255,143,184,.3),transparent 60%),rgba(5,8,24,.84);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:bdtFade .45s ease both}
+.bdt.bdt-out{animation:bdtFadeOut .38s ease forwards}
+.bdt.bdt-out .bdt-card{animation:bdtCardOut .38s ease-in forwards}
+.bdt-fx{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.bdt-c{position:absolute;top:-50px;animation:bdtFall linear forwards;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.bdt-card{--av:clamp(112px,27vh,196px);position:relative;z-index:2;box-sizing:border-box;width:min(92vw,440px);max-height:100%;overflow:auto;padding:24px 22px 22px;text-align:center;color:#fff;border-radius:32px;border:1px solid rgba(255,255,255,.26);background:linear-gradient(160deg,rgba(255,255,255,.17),rgba(255,255,255,.05));box-shadow:0 28px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.4);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);animation:bdtCardIn .95s cubic-bezier(.2,1.15,.3,1) both}
+.bdt-x{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.28);color:#fff;font-size:15px;cursor:pointer}
+.bdt-tag{display:inline-block;margin-bottom:16px;padding:6px 14px;border-radius:99px;background:rgba(255,200,61,.18);border:1px solid rgba(255,200,61,.55);color:#ffe28a;font:800 11px var(--ft);letter-spacing:.3em;animation:vRise .7s .35s both}
+.bdt-ring{position:relative;width:var(--av);height:var(--av);margin:0 auto 22px;border-radius:50%;box-shadow:0 0 46px rgba(255,200,61,.45);animation:bdtPop .9s .2s cubic-bezier(.2,1.3,.3,1) both}
+.bdt-ring::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#ffc83d,#ff8fb8,#4fd0ff,#ffc83d);animation:bdtSpin 5s linear infinite}
+.bdt-photo{position:absolute;inset:6px;border-radius:50%;overflow:hidden;background:#1b1146;display:grid;place-items:center}
+.bdt-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.bdt-noimg{font-size:calc(var(--av)*.42)}
+.bdt-pill{position:absolute;left:50%;bottom:-12px;translate:-50% 0;padding:4px 16px;border-radius:99px;background:linear-gradient(135deg,#ffd75e,#ffb300);color:#3a2300;font:900 12px var(--ft);letter-spacing:.22em;box-shadow:0 6px 16px rgba(0,0,0,.4),inset 0 1px 0 #fff9}
+.bdt-em{position:absolute;font-size:clamp(22px,6vw,30px);animation:bdtBob 2.6s ease-in-out infinite;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.bdt-em.e1{top:-8px;left:-14px}
+.bdt-em.e2{top:2px;right:-16px;animation-delay:-.9s}
+.bdt-em.e3{bottom:6px;left:-18px;animation-delay:-1.7s}
+.bdt-hb{margin:0;font:700 clamp(30px,8vw,38px)/1 var(--fc);color:#ffe28a;animation:vRise .7s .55s both}
+.bdt-name{margin:2px 0 0;font:900 clamp(46px,14vw,74px)/1.02 var(--fh);color:#fff;text-shadow:2px 2px 0 #4a6cf0,4px 4px 0 #3552c4,6px 8px 16px rgba(0,0,0,.5);overflow-wrap:anywhere}
+.bdt-l{display:inline-block;animation:bdtLetter .75s calc(.65s + var(--i)*60ms) cubic-bezier(.2,1.4,.3,1) both}
+.bdt-full{margin:6px 0 0;font:800 12px var(--ft);letter-spacing:.32em;text-transform:uppercase;color:#cfe6fa;animation:vRise .7s 1.05s both}
+.bdt-sub{margin:14px 0 18px;font:600 clamp(23px,6vw,28px)/1.15 var(--fc);color:#eef0ff;animation:vRise .7s 1.15s both}
+.bdt-btns{display:flex;flex-direction:column;align-items:center;gap:10px;animation:vRise .7s 1.3s both}
+.bdt-go{width:100%;max-width:300px;padding:14px 22px;border:0;border-radius:99px;cursor:pointer;background:linear-gradient(135deg,#ff8fb8,#ff5c8a);color:#fff;font:800 15px var(--ft);letter-spacing:.04em;box-shadow:0 10px 26px rgba(255,92,138,.5),inset 0 1px 0 #fff8;animation:bdtPulse 2.2s 2s infinite}
+.bdt-go:active{transform:scale(.97)}
+.bdt-later{padding:8px 16px;border:0;background:none;color:#cfe6fa;font:700 13px var(--ft);letter-spacing:.06em;cursor:pointer;opacity:.85}
+.bdt-later:hover{opacity:1;text-decoration:underline}
+@keyframes bdtFade{from{opacity:0}to{opacity:1}}
+@keyframes bdtFadeOut{to{opacity:0}}
+@keyframes bdtCardIn{0%{opacity:0;transform:translateY(70px) scale(.6) rotate(-4deg);filter:blur(10px)}100%{opacity:1;transform:none;filter:none}}
+@keyframes bdtCardOut{to{opacity:0;transform:translateY(-30px) scale(.9)}}
+@keyframes bdtPop{0%{transform:scale(0) rotate(-25deg)}100%{transform:none}}
+@keyframes bdtSpin{to{transform:rotate(360deg)}}
+@keyframes bdtBob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-8px) rotate(6deg)}}
+@keyframes bdtLetter{0%{opacity:0;transform:translateY(34px) scale(.5) rotate(-12deg)}100%{opacity:1;transform:none}}
+@keyframes bdtFall{to{transform:translateY(112vh) rotate(540deg)}}
+@keyframes bdtPulse{0%{box-shadow:0 10px 26px rgba(255,92,138,.5),0 0 0 0 rgba(255,143,184,.55)}70%,100%{box-shadow:0 10px 26px rgba(255,92,138,.5),0 0 0 16px rgba(255,143,184,0)}}
+
+@media (prefers-reduced-motion:reduce){
+  .vault-overlay .wsw,.vault-overlay.revealed .wsw{animation:none!important;opacity:1;filter:none;transform:none}
+  .vault-overlay.revealed .theater-card,.vault-overlay.revealed .card-tag,.vault-overlay.revealed .welcome-title,.vault-overlay.ready .signature-name{animation:none!important}
+  .vault-overlay.revealed .theater-card::before,.v-ripple,.v-bloom,.vault-hint,.vault-overlay .v-glow{animation:none!important}
+  .bdt,.bdt *{animation:none!important}
+}
