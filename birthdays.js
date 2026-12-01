@@ -845,74 +845,126 @@
       }
     }, 350);
   }
+  /* ---------- confetti (canvas paper, not emoji) ---------- */
+  function bdwConfetti(cv) {
+    const ctx = cv.getContext("2d"), dpr = Math.min(2, window.devicePixelRatio || 1);
+    let W = 0, H = 0, P = [], raf = 0, alive = true;
+    const size = () => { W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    size(); addEventListener("resize", size);
+    const COL = ["#ffc83d", "#ffe28a", "#ff8fb8", "#4fd0ff", "#ffffff", "#b79cff"];
+    const add = (x, y, vx, vy) => P.push({ x, y, vx, vy, w: 5 + Math.random() * 7, h: 3 + Math.random() * 5,
+      r: Math.random() * 6.28, vr: (Math.random() - .5) * .35, c: COL[(Math.random() * COL.length) | 0],
+      ph: Math.random() * 6.28, fl: .07 + Math.random() * .1, dot: Math.random() < .18 });
+    const burst = (x, y, a0, n) => { for (let k = 0; k < n; k++) {
+      const a = a0 + (Math.random() - .5) * .9, s = (10 + Math.random() * 12) * (H / 800 + .45);
+      add(x, y, Math.cos(a) * s, Math.sin(a) * s); } };
+    const t1 = setTimeout(() => { if (!alive) return; burst(W * .03, H * 1.02, -1.15, 55); burst(W * .97, H * 1.02, -Math.PI + 1.15, 55); }, 950);
+    const t2 = setTimeout(() => { if (!alive) return; burst(W * .1, H * 1.02, -1.0, 28); burst(W * .9, H * 1.02, -Math.PI + 1.0, 28); }, 2300);
+    let last = performance.now(); const t0 = last;
+    function frame(now) {
+      if (!alive) return;
+      const dt = Math.min(2.2, (now - last) / 16.67); last = now;
+      const el = now - t0;
+      if (el > 1400 && el < 7500 && Math.random() < .55 * dt) add(Math.random() * W, -12, (Math.random() - .5) * 1.2, 1 + Math.random() * 1.6);
+      ctx.clearRect(0, 0, W, H);
+      const drag = Math.pow(.97, dt);
+      for (let k = P.length - 1; k >= 0; k--) {
+        const p = P[k];
+        p.vx *= drag; p.vy = p.vy * drag + .12 * dt;
+        p.ph += p.fl * dt; p.r += p.vr * dt;
+        p.x += p.vx * dt + Math.sin(p.ph) * .7; p.y += p.vy * dt;
+        if (p.y > H + 24) { P.splice(k, 1); continue; }
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.scale(1, Math.cos(p.ph * 2));
+        ctx.fillStyle = p.c;
+        if (p.dot) { ctx.beginPath(); ctx.arc(0, 0, p.h * .8, 0, 6.283); ctx.fill(); } else ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      }
+      if (el > 9000 && !P.length) { alive = false; return; }
+      raf = requestAnimationFrame(frame);
+    }
+    raf = requestAnimationFrame(frame);
+    return () => { alive = false; clearTimeout(t1); clearTimeout(t2); cancelAnimationFrame(raf); removeEventListener("resize", size); };
+  }
+
   function showTodayCard(queue) {
     const p = queue.shift();
     if (!p || document.getElementById("bdToday")) return;
     const full = String(p.name || "").trim(), parts = full.split(/\s+/), first = parts[0] || full;
     const rest = parts.slice(1).join(" ");
+    const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0c.6 6.5 5.5 11.4 12 12-6.5.6-11.4 5.5-12 12-.6-6.5-5.5-11.4-12-12C6.5 11.4 11.4 6.5 12 0z"/></svg>';
+    const MAIL = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>';
+    const star = cls => { const s = el("span", { class: "bdw-star " + cls, "aria-hidden": "true" }); s.innerHTML = STAR; return s; };
 
-    const photo = el("div", { class: "bdt-photo" });
+    const photo = el("div", { class: "bdw-photo" });
     if (p.photo) {
       const img = el("img", { alt: full, decoding: "async", referrerpolicy: "no-referrer" });
       img.style.objectPosition = framePos(p);
-      img.onerror = () => photo.replaceChildren(el("span", { class: "bdt-noimg", text: "🎂" }));
+      img.onerror = () => photo.replaceChildren(el("span", { class: "bdw-mono", text: first.charAt(0).toUpperCase() }));
       img.src = p.photo;
       photo.append(img);
-    } else photo.append(el("span", { class: "bdt-noimg", text: "🎂" }));
+    } else photo.append(el("span", { class: "bdw-mono", text: first.charAt(0).toUpperCase() }));
 
-    const ring = el("div", { class: "bdt-ring" },
-      photo,
-      el("span", { class: "bdt-em e1", text: "🎈", "aria-hidden": "true" }),
-      el("span", { class: "bdt-em e2", text: "🎉", "aria-hidden": "true" }),
-      el("span", { class: "bdt-em e3", text: "✨", "aria-hidden": "true" }),
-      el("span", { class: "bdt-pill", text: "TODAY" })
-    );
+    const ghost = el("div", { class: "bdw-ghost", text: first, "aria-hidden": "true" });
+    const arch = el("div", { class: "bdw-arch" }, el("div", { class: "bdw-frame" }, photo),
+      star("s1"), star("s2"), star("s3"), star("s4"));
+    const stage = el("div", { class: "bdw-stage" }, ghost, arch);
+    const nameEl = el("h2", { class: "bdw-name", text: first });
 
-    const nameEl = el("h2", { class: "bdt-name", "aria-label": first });
-    [...first].forEach((ch, i) => nameEl.append(el("span", { class: "bdt-l", style: "--i:" + i, text: ch, "aria-hidden": "true" })));
+    const go = el("button", { class: "bdw-go", type: "button" }, el("span", { text: "Write a wish" }));
+    go.insertAdjacentHTML("beforeend", MAIL);
+    const later = el("button", { class: "bdw-later", type: "button", text: "Not now" });
+    const x = el("button", { class: "bdw-x", type: "button", "aria-label": "Close", text: "✕" });
+    const cv = el("canvas", { class: "bdw-cv", "aria-hidden": "true" });
 
-    const go = el("button", { class: "bdt-go", type: "button", text: "Write a wish 💌" });
-    const later = el("button", { class: "bdt-later", type: "button", text: "Maybe later" });
-    const x = el("button", { class: "bdt-x", type: "button", "aria-label": "Close", text: "✕" });
-    const fx = el("div", { class: "bdt-fx", "aria-hidden": "true" });
-
-    const card = el("div", { class: "bdt-card" },
-      x,
-      el("div", { class: "bdt-tag", text: "🎂 BIRTHDAY TODAY" }),
-      ring,
-      el("p", { class: "bdt-hb", text: "Happy Birthday" }),
+    const col = el("div", { class: "bdw-col" },
+      el("div", { class: "bdw-tag" }, el("i"), el("span", { text: "BIRTHDAY TODAY" }), el("i")),
+      stage,
+      el("p", { class: "bdw-hb", text: "Happy Birthday" }),
       nameEl,
-      rest ? el("p", { class: "bdt-full", text: rest }) : null,
-      el("p", { class: "bdt-sub", text: "Make their day. Send a wish." }),
-      el("div", { class: "bdt-btns" }, go, later)
+      rest ? el("p", { class: "bdw-full", text: rest }) : null,
+      el("p", { class: "bdw-sub", text: "Send a wish. It lands in their mailbox today." }),
+      el("div", { class: "bdw-btns" }, go, later)
     );
-    const ov = el("div", { id: "bdToday", class: "bdt", role: "dialog", "aria-modal": "true", "aria-label": first + "'s birthday today" }, fx, card);
+    const ov = el("div", { id: "bdToday", class: "bdw" + (calm ? " bdw-calm" : ""), role: "dialog", "aria-modal": "true",
+      "aria-label": first + "'s birthday today" },
+      el("div", { class: "bdw-spot", "aria-hidden": "true" }), el("div", { class: "bdw-rays", "aria-hidden": "true" }),
+      el("div", { class: "bdw-in" }, col), cv, x);
 
+    // fit the big texts to the screen, whatever the name length / device
+    const fit = () => {
+      const L = Math.max(first.length, 3), W = Math.min(innerWidth - 40, 560);
+      nameEl.style.fontSize = Math.max(34, Math.min(84, W / (L * .6))) + "px";
+      let n = 0; while (nameEl.scrollWidth > col.clientWidth + 1 && n++ < 14) nameEl.style.fontSize = (parseFloat(nameEl.style.fontSize) - 3) + "px";
+      ghost.style.fontSize = Math.max(90, Math.min(320, (innerWidth - 8) / (L * .66))) + "px";
+    };
+    let stopFx = null;
+    const tilt = e => {
+      const rx = ((e.clientY / innerHeight) - .5) * -8, ry = ((e.clientX / innerWidth) - .5) * 10;
+      arch.style.setProperty("--rx", rx.toFixed(2) + "deg"); arch.style.setProperty("--ry", ry.toFixed(2) + "deg");
+    };
     function onKey(e) { if (e.key === "Escape") { e.stopPropagation(); close(); } }
     function close(after) {
       document.removeEventListener("keydown", onKey, true);
-      ov.classList.add("bdt-out");
+      removeEventListener("resize", fit); removeEventListener("pointermove", tilt);
+      if (stopFx) stopFx();
+      ov.classList.add("bdw-out");
       setTimeout(() => {
         ov.remove();
         if (typeof after === "function") after();
         else if (queue.length) setTimeout(() => showTodayCard(queue), 350);
-      }, calm ? 0 : 380);
+      }, calm ? 0 : 480);
     }
     go.addEventListener("click", () => { playClick(); close(() => pinkWipeToMail(p.name)); });
     later.addEventListener("click", () => close());
     x.addEventListener("click", () => close());
-    ov.addEventListener("click", e => { if (e.target === ov || e.target === fx) close(); });
     document.addEventListener("keydown", onKey, true);
     document.body.append(ov);
+    fit(); addEventListener("resize", fit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     go.focus({ preventScroll: true });
-
     if (!calm) {
-      const E = ["🎉", "🎂", "✨", "💗", "🎈", "🥳", "💛"];
-      for (let i = 0; i < 38; i++) {
-        fx.append(el("span", { class: "bdt-c", text: E[i % E.length],
-          style: `left:${(Math.random() * 100).toFixed(1)}%;font-size:${(18 + Math.random() * 20).toFixed(0)}px;animation-duration:${(3.4 + Math.random() * 2.8).toFixed(2)}s;animation-delay:${(0.5 + Math.random() * 2.2).toFixed(2)}s` }));
-      }
-      setTimeout(() => fx.replaceChildren(), 9000);
+      stopFx = bdwConfetti(cv);
+      if (matchMedia("(hover:hover) and (pointer:fine)").matches) addEventListener("pointermove", tilt, { passive: true });
     }
   }
 
