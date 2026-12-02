@@ -919,10 +919,10 @@
     const col = el("div", { class: "bdw-col" },
       el("div", { class: "bdw-tag" }, el("i"), el("span", { text: "CLASS OF '27" }), el("i")),
       stage,
-      el("p", { class: "bdw-hb", text: "Happy Birthday" }),
+      el("p", { class: "bdw-hb", text: "HAPPIEST OF BIRTHDAYS" }),
       nameEl,
       rest ? el("p", { class: "bdw-full", text: rest }) : null,
-      el("p", { class: "bdw-sub", text: "Send a wish. It lands in their mailbox today." }),
+      el("p", { class: "bdw-sub", text: "One of us just leveled up. Hit them with a wish." }),
       el("div", { class: "bdw-btns" }, go, later)
     );
     const ov = el("div", { id: "bdToday", class: "bdw" + (calm ? " bdw-calm" : ""), role: "dialog", "aria-modal": "true",
