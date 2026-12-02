@@ -858,14 +858,14 @@
     const burst = (x, y, a0, n) => { for (let k = 0; k < n; k++) {
       const a = a0 + (Math.random() - .5) * .9, s = (10 + Math.random() * 12) * (H / 800 + .45);
       add(x, y, Math.cos(a) * s, Math.sin(a) * s); } };
-    const t1 = setTimeout(() => { if (!alive) return; burst(W * .03, H * 1.02, -1.15, 55); burst(W * .97, H * 1.02, -Math.PI + 1.15, 55); }, 950);
-    const t2 = setTimeout(() => { if (!alive) return; burst(W * .1, H * 1.02, -1.0, 28); burst(W * .9, H * 1.02, -Math.PI + 1.0, 28); }, 2300);
+    const t1 = setTimeout(() => { if (!alive) return; burst(W * .03, H * 1.02, -1.15, 55); burst(W * .97, H * 1.02, -Math.PI + 1.15, 55); }, 2100);
+    const t2 = setTimeout(() => { if (!alive) return; burst(W * .1, H * 1.02, -1.0, 28); burst(W * .9, H * 1.02, -Math.PI + 1.0, 28); }, 3500);
     let last = performance.now(); const t0 = last;
     function frame(now) {
       if (!alive) return;
       const dt = Math.min(2.2, (now - last) / 16.67); last = now;
       const el = now - t0;
-      if (el > 1400 && el < 7500 && Math.random() < .55 * dt) add(Math.random() * W, -12, (Math.random() - .5) * 1.2, 1 + Math.random() * 1.6);
+      if (el > 2300 && el < 8500 && Math.random() < .55 * dt) add(Math.random() * W, -12, (Math.random() - .5) * 1.2, 1 + Math.random() * 1.6);
       ctx.clearRect(0, 0, W, H);
       const drag = Math.pow(.97, dt);
       for (let k = P.length - 1; k >= 0; k--) {
@@ -879,7 +879,7 @@
         if (p.dot) { ctx.beginPath(); ctx.arc(0, 0, p.h * .8, 0, 6.283); ctx.fill(); } else ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
         ctx.restore();
       }
-      if (el > 9000 && !P.length) { alive = false; return; }
+      if (el > 10500 && !P.length) { alive = false; return; }
       raf = requestAnimationFrame(frame);
     }
     raf = requestAnimationFrame(frame);
@@ -917,7 +917,7 @@
     const cv = el("canvas", { class: "bdw-cv", "aria-hidden": "true" });
 
     const col = el("div", { class: "bdw-col" },
-      el("div", { class: "bdw-tag" }, el("i"), el("span", { text: "BIRTHDAY TODAY" }), el("i")),
+      el("div", { class: "bdw-tag" }, el("i"), el("span", { text: "CLASS OF '27" }), el("i")),
       stage,
       el("p", { class: "bdw-hb", text: "Happy Birthday" }),
       nameEl,
@@ -933,9 +933,9 @@
     // fit the big texts to the screen, whatever the name length / device
     const fit = () => {
       const L = Math.max(first.length, 3), W = Math.min(innerWidth - 40, 560);
-      nameEl.style.fontSize = Math.max(34, Math.min(84, W / (L * .6))) + "px";
+      nameEl.style.fontSize = Math.max(34, Math.min(92, W / (L * .64), innerHeight * .105)) + "px";
       let n = 0; while (nameEl.scrollWidth > col.clientWidth + 1 && n++ < 14) nameEl.style.fontSize = (parseFloat(nameEl.style.fontSize) - 3) + "px";
-      ghost.style.fontSize = Math.max(90, Math.min(320, (innerWidth - 8) / (L * .66))) + "px";
+      ghost.style.fontSize = Math.max(90, Math.min(320, (innerWidth - 8) / (L * .74))) + "px";
     };
     let stopFx = null;
     const tilt = e => {
@@ -961,7 +961,7 @@
     document.body.append(ov);
     fit(); addEventListener("resize", fit);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
-    go.focus({ preventScroll: true });
+    if (calm) ov.classList.add("bdw-live"); else setTimeout(() => ov.classList.add("bdw-live"), 3600);
     if (!calm) {
       stopFx = bdwConfetti(cv);
       if (matchMedia("(hover:hover) and (pointer:fine)").matches) addEventListener("pointermove", tilt, { passive: true });
