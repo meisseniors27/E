@@ -90,8 +90,8 @@
   async function loadData() {
     try {
       const [bj, dj] = await Promise.all([
-        fetch("birthdays.json").then(r => r.json()),
-        fetch("data.json").then(r => r.json())
+        fetch("birthdays.json", { cache: "no-cache" }).then(r => r.json()),
+        fetch("data.json", { cache: "no-cache" }).then(r => r.json())
       ]);
       TZ = bj.tz || "Africa/Cairo";
       CLASS_NO = bj.classNo || 27;
@@ -120,10 +120,11 @@
       // birthdays.json or data.json failed to load — feature stays quiet
       BIRTHDAYS = [];
     }
-    buildWall();
-    editPanel();
-    scheduleBar();
-    watchTodayCard();
+    // each step is isolated: if one fails on some phone, the others (and the birthday card) still run
+    try { watchTodayCard(); } catch (e) {}
+    try { buildWall(); } catch (e) {}
+    try { editPanel(); } catch (e) {}
+    try { scheduleBar(); } catch (e) {}
   }
 
   /* ===================================================================
@@ -827,7 +828,27 @@
    *    (after the vault). Tap "Write a wish" -> secret mail, or dismiss.
    *    To preview it any day, open the site with  ?testbday=Eyad Taha
    * =================================================================== */
-  const TESTBDAY = (new URLSearchParams(location.search).get("testbday") || "").trim();
+  // read the ORIGINAL address (the site rewrites the address bar on the front door, which drops "?...")
+  const QS = (() => { try { const u = ((performance.getEntriesByType("navigation")[0] || {}).name || location.href).split("#")[0]; return new URLSearchParams(u.split("?")[1] || ""); } catch (e) { return new URLSearchParams(location.search); } })();
+  let LASTERR = "none";
+  window.addEventListener("error", e => { LASTERR = String(e.message || e).slice(0, 80); });
+  const TESTBDAY = (QS.get("testbday") || "").trim();
+  const BDAYDBG = QS.has("bdaydebug");
+  // open the site as  .../E/?bdaydebug#home  to see a small status box (for finding why a phone shows no card)
+  function bdayDebug() {
+    const d = el("div", { style: "position:fixed;left:6px;right:6px;bottom:6px;z-index:99999;background:rgba(0,0,0,.82);color:#7dff9b;font:11px/1.45 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap;pointer-events:none" });
+    document.body.append(d);
+    const upd = () => {
+      let t = {}; try { t = tzYMD(TZ, Date.now()); } catch (e) { t = { y: "?", m: "?", d: "?" }; }
+      const home = document.getElementById("home"), v = document.getElementById("welcomeOverlay");
+      d.textContent = ["people: " + BIRTHDAYS.length, "today (Cairo): " + t.y + "-" + t.m + "-" + t.d,
+        "birthday today: " + (todayPeople().map(p => p.name).join(", ") || "nobody"),
+        "home open: " + !!(home && home.classList.contains("on")), "vault gone: " + (!v || v.classList.contains("gone")),
+        "busy: " + document.body.classList.contains("busy"), "card showing: " + !!document.getElementById("bdToday"),
+        "calm mode: " + calm, "build: 2026-12-06", "last error: " + LASTERR, "data loaded: " + !!BJ.people, "browser: " + navigator.userAgent.slice(0, 70)].join("\n");
+    };
+    upd(); setInterval(upd, 500);
+  }
   function todayPeople() {
     if (TESTBDAY) { const p = BIRTHDAYS.find(b => namesMatch(b.name, TESTBDAY)); return p ? [p] : []; }
     return BIRTHDAYS.filter(p => { const md = parseMD(p.birthday); return md && isBirthdayToday(md, TZ); });
@@ -919,10 +940,10 @@
     const col = el("div", { class: "bdw-col" },
       el("div", { class: "bdw-tag" }, el("i"), el("span", { text: "CLASS OF '27" }), el("i")),
       stage,
-      el("p", { class: "bdw-hb", text: "HAPPIEST OF BIRTHDAYS" }),
+      el("p", { class: "bdw-hb", text: "Happy Birthday" }),
       nameEl,
       rest ? el("p", { class: "bdw-full", text: rest }) : null,
-      el("p", { class: "bdw-sub", text: "One of us just leveled up. Hit them with a wish." }),
+      el("p", { class: "bdw-sub", text: "Send a wish. It lands in their mailbox today." }),
       el("div", { class: "bdw-btns" }, go, later)
     );
     const ov = el("div", { id: "bdToday", class: "bdw" + (calm ? " bdw-calm" : ""), role: "dialog", "aria-modal": "true",
@@ -976,6 +997,7 @@
   } else {
     loadData();
   }
+  if (BDAYDBG) { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bdayDebug); else bdayDebug(); }
 
   // Re-sort the wall + refresh the bar once a minute (cheap).
   const dayKey = () => new Date().toLocaleDateString("en-CA", { timeZone: TZ });
