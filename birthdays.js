@@ -39,8 +39,9 @@
   // Same Google-Drive URL rewrite the rest of the site uses
   function driveToDirect(url) {
     if (!url) return "";
+    if (window.meisPhoto) return window.meisPhoto.first(url);
     const m = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
-    return m && m[1] ? `https://lh3.googleusercontent.com/d/${m[1]}` : url;
+    return m && m[1] ? `https://lh3.googleusercontent.com/d/${m[1]}=w800` : url;
   }
 
   // Photo framing. "auto" (or empty) = slightly above centre, which suits
@@ -375,7 +376,11 @@
     bar.dataset.name = p.name;
     bar.querySelector(".bb-name").textContent = p.name;
     const img = bar.querySelector(".bb-avatar");
-    if (p.photo) { img.src = p.photo; img.style.objectPosition = framePos(p); img.hidden = false; }
+    if (p.photo) {
+      img.style.objectPosition = framePos(p); img.hidden = false;
+      if (window.meisPhoto) window.meisPhoto.load(p.photo, u => { if (u) img.src = u; else img.hidden = true; });
+      else img.src = p.photo;
+    }
     else { img.hidden = true; }
     // today or upcoming?
     const md = parseMD(p.birthday);
@@ -646,11 +651,12 @@
       const photoInner = el("div", { class: "fc-photo" });
       if (p.photo) {
         const img = el("img", { alt: p.name, loading: "lazy", referrerpolicy: "no-referrer", decoding: "async" });
-        img.src = p.photo;
-        photoInner.style.setProperty("--bg", 'url("' + String(p.photo).replace(/"/g, "%22") + '")');
+        const setSrc = u => { img.src = u; photoInner.style.setProperty("--bg", 'url("' + String(u).replace(/"/g, "%22") + '")'); };
         applyFrame(img, p);
         if (EDIT) enableEdit(photoInner, img, p);
         img.onerror = () => photoInner.replaceChildren(el("span", { class: "fc-photo-empty", text: "📷" }));
+        if (window.meisPhoto) window.meisPhoto.load(p.photo, u => { if (u) setSrc(u); else img.onerror(); });
+        else setSrc(p.photo);
         photoInner.append(img);
       } else {
         photoInner.append(el("span", { class: "fc-photo-empty", text: "📷" }));
@@ -920,8 +926,10 @@
     if (p.photo) {
       const img = el("img", { alt: full, decoding: "async", referrerpolicy: "no-referrer" });
       img.style.objectPosition = framePos(p);
-      img.onerror = () => photo.replaceChildren(el("span", { class: "bdw-mono", text: first.charAt(0).toUpperCase() }));
-      img.src = p.photo;
+      const mono = () => photo.replaceChildren(el("span", { class: "bdw-mono", text: first.charAt(0).toUpperCase() }));
+      img.onerror = mono;
+      if (window.meisPhoto) window.meisPhoto.load(p.photo, u => { if (u) img.src = u; else mono(); });
+      else img.src = p.photo;
       photo.append(img);
     } else photo.append(el("span", { class: "bdw-mono", text: first.charAt(0).toUpperCase() }));
 
