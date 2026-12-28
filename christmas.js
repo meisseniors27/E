@@ -14,7 +14,7 @@
   function size() { W = cv.width = innerWidth; H = cv.height = innerHeight; }
   size(); addEventListener('resize', size);
   for (var i = 0; i < (calm ? 0 : 70); i++)
-    flakes.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.8 + .7, v: Math.random() * .6 + .35, p: Math.random() * 6 });
+    flakes.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.3 + .7, v: Math.random() * .6 + .35, p: Math.random() * 6 });
 
   /* اللمبات */
   var lights = document.createElement('div');
@@ -50,16 +50,33 @@
       + '<path d="M57 16q-4-9 2-14m-2 8l-7-5m9 0l6-1M62 16q2-8 10-11m-7 5l-1-8" stroke="#d8b98a" stroke-width="2" fill="none" stroke-linecap="round"/>'
       + '<path d="M45 34l9 12" stroke="#b03a2e" stroke-width="3"/><circle cx="50" cy="42" r="2.3" fill="#f1c40f"/></g>';
   }
+  function cart() {
+    function box(x, y, w, h, c) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="2" fill="' + c + '"/><path d="M' + (x + w / 2) + ' ' + y + 'v' + h + 'M' + (x + w / 2) + ' ' + y + 'q-8 -8 -8 -2t8 2q8 -8 8 -2t-8 2" stroke="#ffe3a3" stroke-width="2" fill="none"/>'; }
+    return box(12, 26, 18, 24, '#2f8a57') + box(30, 34, 16, 16, '#2c6fa8') + box(45, 22, 17, 28, '#d9822b')
+      + '<path d="M2 44h66q0 19-16 19H18Q2 63 2 44z" fill="url(#mxred)" stroke="#f3cd6a" stroke-width="2"/><path d="M18 63v9m34-9v9M6 72h60q10 0 9-8" stroke="#f3cd6a" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  }
+  function sparks() {
+    var o = '';
+    [[-6,56],[-18,44],[-30,62],[-44,50],[-58,66],[-70,54]].forEach(function (p, j) {
+      o += '<path class="mx-wb" style="color:#ffd27a;animation-delay:' + j * .25 + 's" transform="translate(' + p[0] + ' ' + p[1] + ') scale(' + (1 - j * .11) + ')" d="M0-6L1.6-1.6 6 0 1.6 1.6 0 6-1.6 1.6-6 0-1.6-1.6z" fill="#ffe3a3"/>';
+    });
+    return o;
+  }
   var sleigh = document.createElement('div');
-  sleigh.style.cssText = 'position:absolute;left:0;top:0;width:min(160px,38vw);will-change:transform';
-  sleigh.innerHTML = '<svg viewBox="0 0 230 82" width="100%" style="display:block;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))">'
-    + '<path d="M70 50Q105 62 135 45T196 42" stroke="#e0b64f" stroke-width="1.5" fill="none"/>'
+  sleigh.style.cssText = 'position:absolute;left:0;top:0;width:min(300px,74vw);will-change:transform';
+  sleigh.innerHTML = '<svg viewBox="0 0 430 82" width="100%" style="display:block;overflow:visible;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45)) drop-shadow(0 0 7px rgba(255,210,122,.35))">'
+    + '<defs><linearGradient id="mxred" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2463b"/><stop offset="1" stop-color="#7d1712"/></linearGradient></defs>'
+    + sparks()
+    + '<path d="M62 60L90 58" stroke="#e0b64f" stroke-width="2"/>'
+    + cart()
+    + '<g transform="translate(84,0)">'
+    + '<path d="M70 50Q105 62 135 45T196 42T263 42T330 42" stroke="#e0b64f" stroke-width="1.5" fill="none"/>'
     + '<circle cx="18" cy="35" r="13" fill="#7a5230"/><path d="M12 24l6-7 5 8" fill="#2e7d4f"/>'
     + '<circle cx="42" cy="34" r="11" fill="#b8322a"/><circle cx="45" cy="19" r="7" fill="#f0c6a0"/><path d="M38 17Q44 2 56 16z" fill="#c0392b"/><circle cx="56" cy="16" r="3" fill="#fff"/><path d="M38 17h16" stroke="#fff" stroke-width="3"/><path d="M39 21q6 18 14 0q-7 4-14 0" fill="#fff"/><circle cx="48" cy="18" r="1" fill="#222"/>'
     + '<path d="M50 33l18 8" stroke="#b8322a" stroke-width="5" stroke-linecap="round"/>'
-    + '<path d="M4 34q10 2 18 10h36q4-10 14-10-2 8 0 18-3 13-17 13H22Q6 63 4 34z" fill="#a5231d" stroke="#e0b64f" stroke-width="2"/>'
+    + '<path d="M4 34q10 2 18 10h36q4-10 14-10-2 8 0 18-3 13-17 13H22Q6 63 4 34z" fill="url(#mxred)" stroke="#f3cd6a" stroke-width="2"/>'
     + '<path d="M18 65v7m34-7v7M6 72h62q11 0 10-9" stroke="#e0b64f" stroke-width="3" fill="none" stroke-linecap="round"/>'
-    + deer(88) + deer(155) + '</svg>';
+    + deer(88) + deer(155) + deer(222) + deer(289) + '</g></svg>';
   root.appendChild(sleigh);
 
   /* شجرة وهدايا وتهنئة بطاقية سانتا */
@@ -88,9 +105,12 @@
     flakes.forEach(function (f) {
       f.y += f.v * d; f.x += Math.sin(clock / 50 + f.p) * .3 * d;
       if (f.y > H) { f.y = -4; f.x = Math.random() * W; }
-      cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 7); cx.fill();
+      if (f.r > 2.2) { cx.strokeStyle = 'rgba(255,255,255,.75)'; cx.lineWidth = 1; cx.beginPath();
+        for (var a = 0; a < 3; a++) { var g = a * 1.047 + clock / 90 + f.p, dx = Math.cos(g) * f.r * 1.7, dy = Math.sin(g) * f.r * 1.7; cx.moveTo(f.x - dx, f.y - dy); cx.lineTo(f.x + dx, f.y + dy); }
+        cx.stroke(); }
+      else { cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 7); cx.fill(); }
     });
-    var w = sleigh.offsetWidth; x += dir * 1.1 * d;
+    var w = sleigh.offsetWidth; x += dir * .65 * d;
     if ((dir > 0 && x > W + 40) || (dir < 0 && x < -w - 40)) { dir = -dir; lane = .1 + Math.random() * .7; }
     sleigh.style.transform = 'translate(' + x + 'px,' + (H * lane + Math.sin(clock / 35) * 14) + 'px) scaleX(' + dir + ')';
     requestAnimationFrame(frame);
@@ -98,24 +118,66 @@
   if (calm) sleigh.style.display = 'none';
   requestAnimationFrame(frame);
 
-  /* المزيكا: لحن أجراس أصلي، مقفولة لحد ما الزائر يدوس */
+  /* المزيكا: لحن أجراس أصلي، بتشتغل مع أول دوسة، والزرار يكتمها */
   var btn = document.createElement('button'), ac, timer, step = 0, next = 0;
-  var tune = [659,784,880,784,659,587,523,0,587,659,784,659,587,523,587,0];
   btn.type = 'button'; btn.textContent = '🔇'; btn.setAttribute('aria-label', 'تشغيل المزيكا');
   btn.style.cssText = 'position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:10021;width:40px;height:40px;border-radius:50%;border:1px solid #ffd27a;background:rgba(10,16,40,.85);font-size:18px;cursor:pointer';
-  function bell(f, at) {
-    [[1, .09], [2.76, .02]].forEach(function (p) {
-      var o = ac.createOscillator(), g = ac.createGain();
-      o.frequency.value = f * p[0]; g.gain.setValueAtTime(p[1], at); g.gain.exponentialRampToValueAtTime(.0001, at + 1.2);
-      o.connect(g); g.connect(ac.destination); o.start(at); o.stop(at + 1.3);
-    });
+  /* Jingle Bells (لحن قديم وملكيته عامة): [نغمة، عدد الأنصاص] */
+  var E=659,D=587,C=523,G=784,F=698,g=392;
+  var tune = [[E,2],[E,2],[E,4],[E,2],[E,2],[E,4],[E,2],[G,2],[C,3],[D,1],[E,8],
+    [F,2],[F,2],[F,3],[F,1],[F,2],[E,2],[E,2],[E,1],[E,1],[E,2],[D,2],[D,2],[E,2],[D,4],[G,4],
+    [E,2],[E,2],[E,4],[E,2],[E,2],[E,4],[E,2],[G,2],[C,3],[D,1],[E,8],
+    [F,2],[F,2],[F,3],[F,1],[F,2],[E,2],[E,2],[E,1],[E,1],[G,2],[G,2],[F,2],[D,2],[C,8]];
+  var Cc=[131,262,330,392], Fc=[175,262,349,440], Gc=[196,294,392,494], Dc=[147,294,370,440];
+  var chords = [Cc,Cc,Cc,Cc,Fc,Cc,Dc,Gc,Cc,Cc,Cc,Cc,Fc,Cc,Gc,Cc];
+  var out, beat = 0;
+  function note(f, at, len, vol, type) {
+    var o = ac.createOscillator(), v = ac.createGain();
+    o.type = type; o.frequency.value = f;
+    v.gain.setValueAtTime(.0001, at); v.gain.exponentialRampToValueAtTime(vol, at + .015); v.gain.exponentialRampToValueAtTime(.0001, at + len);
+    o.connect(v); v.connect(out); o.start(at); o.stop(at + len + .05);
   }
-  function play() { while (next < ac.currentTime + .5) { var f = tune[step++ % tune.length]; if (f) bell(f, next); next += .42; } }
+  function setup() {
+    out = ac.createGain(); out.connect(ac.destination);
+    var echo = ac.createDelay(), fb = ac.createGain(); echo.delayTime.value = .23; fb.gain.value = .25;
+    out.connect(echo); echo.connect(fb); fb.connect(echo); echo.connect(ac.destination);
+  }
+  function play() {
+    while (next < ac.currentTime + 1) {
+      var n = tune[step], half = .2, len = n[1] * half;
+      note(n[0], next, len + .5, .1, 'sine'); note(n[0] * 2, next, len * .8, .025, 'sine'); note(n[0] * 2.76, next, .25, .012, 'sine');
+      for (var i = 0; i < n[1]; i++, beat++) {
+        var t = next + i * half, ch = chords[Math.floor(beat / 8) % chords.length];
+        if (beat % 4 === 0) note(ch[0], t, .5, .09, 'triangle');
+        else if (beat % 4 === 2) { note(ch[1], t, .3, .025, 'triangle'); note(ch[2], t, .3, .025, 'triangle'); note(ch[3], t, .3, .025, 'triangle'); }
+        note(beat % 2 ? 5200 : 6300, t, .06, beat % 2 ? .006 : .003, 'triangle');
+      }
+      next += len; step = (step + 1) % tune.length; if (!step) { beat = 0; next += 1; }
+    }
+  }
+  var muted = false;
+  try { muted = localStorage.getItem('mxMute') === '1'; } catch (e) {}
+  function start() {
+    if (timer) return;
+    ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); next = ac.currentTime + .05; step = 0; beat = 0; setup();
+    play(); timer = setInterval(play, 200);
+  }
+  function stop() { if (timer) { clearInterval(timer); timer = null; ac.close(); } }
+  function icon() { btn.textContent = muted ? '🔇' : '🔊'; btn.setAttribute('aria-label', muted ? 'تشغيل الصوت' : 'كتم الصوت'); }
   btn.onclick = function (e) {
     e.stopPropagation();
-    if (timer) { clearInterval(timer); timer = null; ac.close(); btn.textContent = '🔇'; return; }
-    ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); next = ac.currentTime + .05; step = 0;
-    play(); timer = setInterval(play, 200); btn.textContent = '🔔';
+    muted = !muted; icon();
+    try { localStorage.setItem('mxMute', muted ? '1' : '0'); } catch (err) {}
+    if (muted) stop(); else start();
   };
+  /* المتصفح مش بيسمح بصوت قبل أول لمسة، فبنشغل مع أول دوسة */
+  function first(e) {
+    if (e.target === btn) return;
+    if (!muted) start();
+    if (timer || muted) ['click', 'touchend', 'keydown'].forEach(function (n) { document.removeEventListener(n, first, true); });
+  }
+  ['click', 'touchend', 'keydown'].forEach(function (n) { document.addEventListener(n, first, true); });
+  document.addEventListener('visibilitychange', function () { if (timer) { if (document.hidden) ac.suspend(); else ac.resume(); } });
+  icon();
   document.body.appendChild(btn);
 })();
