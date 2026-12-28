@@ -42,18 +42,45 @@
 
   /* الغزالة بتجر عربية بابا نويل */
   function deer(x) {
-    function leg(px, c) { return '<g class="mx-wl ' + c + '"><path d="M' + px + ' 48l-2 12 2 11" stroke="#6b4327" stroke-width="3" fill="none" stroke-linecap="round"/></g>'; }
-    return '<g transform="translate(' + x + ',0)">' + leg(14, '') + leg(38, 'mx-wl2') + leg(20, 'mx-wl2') + leg(44, '')
-      + '<ellipse cx="29" cy="45" rx="21" ry="11" fill="#8d5a34"/><ellipse cx="31" cy="50" rx="14" ry="5" fill="#c99a6e"/><path d="M9 40l-6-6 2 9z" fill="#f3e2cc"/>'
-      + '<path d="M42 42L52 20l9 5-8 24z" fill="#8d5a34"/><ellipse cx="60" cy="22" rx="10" ry="7" fill="#9a653c" transform="rotate(18 60 22)"/>'
-      + '<circle cx="69" cy="26" r="2.6" fill="#c0392b"/><circle cx="61" cy="20" r="1.4" fill="#111"/><path d="M53 18l-7-6 9 2z" fill="#6b4327"/>'
-      + '<path d="M57 16q-4-9 2-14m-2 8l-7-5m9 0l6-1M62 16q2-8 10-11m-7 5l-1-8" stroke="#d8b98a" stroke-width="2" fill="none" stroke-linecap="round"/>'
-      + '<path d="M45 34l9 12" stroke="#b03a2e" stroke-width="3"/><circle cx="50" cy="42" r="2.3" fill="#f1c40f"/></g>';
+    var far = '', near = '';
+    for (var i = 0; i < 4; i++) {
+      var leg = '<g class="mx-leg" data-i="' + i + '" data-d="' + x + '"><path fill="url(#mxleg' + (i < 2 ? 'f' : 'n') + ')"/><path fill="url(#mxleg' + (i < 2 ? 'f' : 'n') + ')"/><path fill="#231710"/></g>';
+      if (i < 2) far += leg; else near += leg;
+    }
+    return '<g transform="translate(' + x + ',0)"><g class="mx-body">' + far
+      + '<path d="M9 39Q1 34 3 29Q10 31 14 38Z" fill="#f6ead8"/>'
+      + '<path d="M8 43C8 33 18 33 27 36C34 37 39 34 44 34C52 35 54 45 49 52C44 58 36 53 28 54C18 57 8 54 8 43Z" fill="url(#mxfur)"/>'
+      + '<path d="M17 52Q29 49 43 54Q32 58 17 52Z" fill="#e8cfae" opacity=".75"/>'
+      + '<path d="M38 38C46 32 48 22 55 16L65 21C60 28 60 40 52 49C47 47 42 44 38 38Z" fill="url(#mxfur)"/>'
+      + '<path d="M55 38Q57 45 50 52Q50 45 46 43Z" fill="#efdcc0"/>'
+      + '<path d="M58 15Q55 6 59 -1M59 6Q52 4 50 -2M58 10L64 4M62 15Q66 4 75 2M66 8L65 0M70 4L77 7" stroke="#8a6a45" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+      + '<path d="M56 18Q47 17 45 10Q54 9 59 16Z" fill="url(#mxfur)"/><path d="M55 16L49 12" stroke="#d9a58a" stroke-width="1.5" stroke-linecap="round"/>'
+      + '<path d="M54 19C55 12 65 12 68 18L76 24C79 28 75 32 71 30L60 28C55 27 53 23 54 19Z" fill="url(#mxfur)"/>'
+      + '<path d="M70 23Q77 24 77 28Q75 31 70 29Z" fill="#d9bd9c"/><ellipse cx="76" cy="26" rx="2.4" ry="2" fill="#2a1a14"/><circle cx="75.3" cy="25.3" r=".6" fill="#fff"/>'
+      + '<ellipse cx="63" cy="20" rx="1.8" ry="1.5" fill="#160d08"/><circle cx="63.5" cy="19.5" r=".55" fill="#fff"/>'
+      + '<path d="M43 34Q47 43 55 46" stroke="#a3271f" stroke-width="3.2" fill="none"/><circle cx="48" cy="42" r="2" fill="#f5cd55"/><circle cx="53" cy="46" r="2" fill="#f5cd55"/>'
+      + near + '</g></g>';
   }
-  function cart() {
-    function box(x, y, w, h, c) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="2" fill="' + c + '"/><path d="M' + (x + w / 2) + ' ' + y + 'v' + h + 'M' + (x + w / 2) + ' ' + y + 'q-8 -8 -8 -2t8 2q8 -8 8 -2t-8 2" stroke="#ffe3a3" stroke-width="2" fill="none"/>'; }
-    return box(12, 26, 18, 24, '#2f8a57') + box(30, 34, 16, 16, '#2c6fa8') + box(45, 22, 17, 28, '#d9822b')
-      + '<path d="M2 44h66q0 19-16 19H18Q2 63 2 44z" fill="url(#mxred)" stroke="#f3cd6a" stroke-width="2"/><path d="M18 63v9m34-9v9M6 72h60q10 0 9-8" stroke="#f3cd6a" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  /* حركة الجري: مفصلين لكل رجل */
+  var legs = [], bodies = [];
+  function bone(x1, y1, x2, y2, w1, w2) {
+    var a = Math.atan2(y2 - y1, x2 - x1) + Math.PI / 2, c = Math.cos(a), n = Math.sin(a);
+    return 'M' + (x1 + c * w1) + ' ' + (y1 + n * w1) + 'L' + (x2 + c * w2) + ' ' + (y2 + n * w2) + 'Q' + (x2 + (x2 - x1) * .1) + ' ' + (y2 + (y2 - y1) * .1) + ' ' + (x2 - c * w2) + ' ' + (y2 - n * w2) + 'L' + (x1 - c * w1) + ' ' + (y1 - n * w1) + 'Z';
+  }
+  function run(t) {
+    legs.forEach(function (g) {
+      var i = +g.dataset.i, d = +g.dataset.d, front = i % 2 === 1;
+      var p = t + d * .045 + [0.7, 3.9, 0, 3.2][i];
+      var hx = (front ? 43 : 17) + (i < 2 ? 3 : 0), hy = 48;
+      var a = Math.sin(p) * .75 + (front ? .1 : -.1), lift = Math.max(0, Math.cos(p));
+      var kx = hx + Math.sin(a) * 12, ky = hy + Math.cos(a) * 12;
+      var b = a + (front ? -1.5 * lift : 1.1 * lift - .35);
+      var fx = kx + Math.sin(b) * 13, fy = ky + Math.cos(b) * 13;
+      g.children[0].setAttribute('d', bone(hx, hy - 3, kx, ky, 4.6, 2));
+      g.children[1].setAttribute('d', bone(kx, ky, fx, fy, 2.1, 1.3));
+      g.children[2].setAttribute('d', bone(fx, fy, fx + Math.sin(b) * 3.5, fy + Math.cos(b) * 3.5, 1.5, 2.6));
+    });
+    bodies.forEach(function (g, i) { g.setAttribute('transform', 'translate(0 ' + (Math.sin(t + i * 3) * 2.2) + ') rotate(' + (Math.cos(t + i * 3) * 2.5) + ' 30 46)'); });
   }
   function sparks() {
     var o = '';
@@ -63,21 +90,25 @@
     return o;
   }
   var sleigh = document.createElement('div');
-  sleigh.style.cssText = 'position:absolute;left:0;top:0;width:min(300px,74vw);will-change:transform';
-  sleigh.innerHTML = '<svg viewBox="0 0 430 82" width="100%" style="display:block;overflow:visible;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45)) drop-shadow(0 0 7px rgba(255,210,122,.35))">'
-    + '<defs><linearGradient id="mxred" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2463b"/><stop offset="1" stop-color="#7d1712"/></linearGradient></defs>'
-    + sparks()
-    + '<path d="M62 60L90 58" stroke="#e0b64f" stroke-width="2"/>'
-    + cart()
+  sleigh.style.cssText = 'position:absolute;left:0;top:0;width:min(250px,62vw);will-change:transform';
+  sleigh.innerHTML = '<svg viewBox="40 -6 348 94" width="100%" style="display:block;overflow:visible;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45)) drop-shadow(0 0 7px rgba(255,210,122,.35))">'
+    + '<defs><linearGradient id="mxred" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2463b"/><stop offset="1" stop-color="#7d1712"/></linearGradient>'
+    + '<radialGradient id="mxfur" cx=".55" cy=".2" r=".95"><stop offset="0" stop-color="#d39a63"/><stop offset=".55" stop-color="#94592f"/><stop offset="1" stop-color="#4c2a16"/></radialGradient>'
+    + '<linearGradient id="mxlegn"><stop offset="0" stop-color="#a86b3b"/><stop offset="1" stop-color="#5b341c"/></linearGradient>'
+    + '<linearGradient id="mxlegf"><stop offset="0" stop-color="#6d4125"/><stop offset="1" stop-color="#38200f"/></linearGradient></defs>'
+    + '<g transform="translate(120 0)">' + sparks() + '</g>'
     + '<g transform="translate(84,0)">'
-    + '<path d="M70 50Q105 62 135 45T196 42T263 42T330 42" stroke="#e0b64f" stroke-width="1.5" fill="none"/>'
+    + '<path d="M70 50Q105 62 135 45T196 42T263 42" stroke="#e0b64f" stroke-width="1.5" fill="none"/>'
     + '<circle cx="18" cy="35" r="13" fill="#7a5230"/><path d="M12 24l6-7 5 8" fill="#2e7d4f"/>'
     + '<circle cx="42" cy="34" r="11" fill="#b8322a"/><circle cx="45" cy="19" r="7" fill="#f0c6a0"/><path d="M38 17Q44 2 56 16z" fill="#c0392b"/><circle cx="56" cy="16" r="3" fill="#fff"/><path d="M38 17h16" stroke="#fff" stroke-width="3"/><path d="M39 21q6 18 14 0q-7 4-14 0" fill="#fff"/><circle cx="48" cy="18" r="1" fill="#222"/>'
     + '<path d="M50 33l18 8" stroke="#b8322a" stroke-width="5" stroke-linecap="round"/>'
     + '<path d="M4 34q10 2 18 10h36q4-10 14-10-2 8 0 18-3 13-17 13H22Q6 63 4 34z" fill="url(#mxred)" stroke="#f3cd6a" stroke-width="2"/>'
     + '<path d="M18 65v7m34-7v7M6 72h62q11 0 10-9" stroke="#e0b64f" stroke-width="3" fill="none" stroke-linecap="round"/>'
-    + deer(88) + deer(155) + deer(222) + deer(289) + '</g></svg>';
+    + deer(88) + deer(155) + deer(222) + '</g></svg>';
   root.appendChild(sleigh);
+  legs = [].slice.call(sleigh.querySelectorAll('.mx-leg'));
+  bodies = [].slice.call(sleigh.querySelectorAll('.mx-body'));
+  run(0);
 
   /* شجرة وهدايا وتهنئة بطاقية سانتا */
   var tree = document.createElement('div');
@@ -110,9 +141,10 @@
         cx.stroke(); }
       else { cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 7); cx.fill(); }
     });
-    var w = sleigh.offsetWidth; x += dir * .65 * d;
+    var w = sleigh.offsetWidth; x += dir * .85 * d;
     if ((dir > 0 && x > W + 40) || (dir < 0 && x < -w - 40)) { dir = -dir; lane = .1 + Math.random() * .7; }
     sleigh.style.transform = 'translate(' + x + 'px,' + (H * lane + Math.sin(clock / 35) * 14) + 'px) scaleX(' + dir + ')';
+    run(clock / 6.5);
     requestAnimationFrame(frame);
   }
   if (calm) sleigh.style.display = 'none';
@@ -122,44 +154,45 @@
   var btn = document.createElement('button'), ac, timer, step = 0, next = 0;
   btn.type = 'button'; btn.textContent = '🔇'; btn.setAttribute('aria-label', 'تشغيل المزيكا');
   btn.style.cssText = 'position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:10021;width:40px;height:40px;border-radius:50%;border:1px solid #ffd27a;background:rgba(10,16,40,.85);font-size:18px;cursor:pointer';
-  /* Jingle Bells (لحن قديم وملكيته عامة): [نغمة، عدد الأنصاص] */
-  var E=659,D=587,C=523,G=784,F=698,g=392;
-  var tune = [[E,2],[E,2],[E,4],[E,2],[E,2],[E,4],[E,2],[G,2],[C,3],[D,1],[E,8],
-    [F,2],[F,2],[F,3],[F,1],[F,2],[E,2],[E,2],[E,1],[E,1],[E,2],[D,2],[D,2],[E,2],[D,4],[G,4],
-    [E,2],[E,2],[E,4],[E,2],[E,2],[E,4],[E,2],[G,2],[C,3],[D,1],[E,8],
-    [F,2],[F,2],[F,3],[F,1],[F,2],[E,2],[E,2],[E,1],[E,1],[G,2],[G,2],[F,2],[D,2],[C,8]];
-  var Cc=[131,262,330,392], Fc=[175,262,349,440], Gc=[196,294,392,494], Dc=[147,294,370,440];
-  var chords = [Cc,Cc,Cc,Cc,Fc,Cc,Dc,Gc,Cc,Cc,Cc,Cc,Fc,Cc,Gc,Cc];
-  var out, beat = 0;
-  function note(f, at, len, vol, type) {
+  /* لحن شتوي هادي (أصلي): وسادة ناعمة، صندوق موسيقى، وهوا خفيف */
+  var chords = [[131,262,330,392,494],[110,262,330,392,440],[87,262,330,349,440],[98,247,294,392,440]];
+  var box = [[4,0,3,0,2,0,3,0],[3,0,2,1,0,0,2,0],[4,0,0,3,2,0,1,0],[2,0,3,0,4,0,0,0]];
+  var out, bar = 0;
+  function note(f, at, attack, len, vol, type) {
     var o = ac.createOscillator(), v = ac.createGain();
-    o.type = type; o.frequency.value = f;
-    v.gain.setValueAtTime(.0001, at); v.gain.exponentialRampToValueAtTime(vol, at + .015); v.gain.exponentialRampToValueAtTime(.0001, at + len);
+    o.type = type || 'sine'; o.frequency.value = f;
+    v.gain.setValueAtTime(.0001, at); v.gain.linearRampToValueAtTime(vol, at + attack); v.gain.exponentialRampToValueAtTime(.0001, at + len);
     o.connect(v); v.connect(out); o.start(at); o.stop(at + len + .05);
   }
   function setup() {
-    out = ac.createGain(); out.connect(ac.destination);
-    var echo = ac.createDelay(), fb = ac.createGain(); echo.delayTime.value = .23; fb.gain.value = .25;
-    out.connect(echo); echo.connect(fb); fb.connect(echo); echo.connect(ac.destination);
+    out = ac.createGain(); out.connect(ac.destination); bar = 0;
+    var echo = ac.createDelay(1), fb = ac.createGain(), soft = ac.createBiquadFilter();
+    echo.delayTime.value = .45; fb.gain.value = .35; soft.type = 'lowpass'; soft.frequency.value = 2200;
+    out.connect(echo); echo.connect(soft); soft.connect(fb); fb.connect(echo); soft.connect(ac.destination);
+    var buf = ac.createBuffer(1, ac.sampleRate * 4, ac.sampleRate), d = buf.getChannelData(0);
+    for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    var wind = ac.createBufferSource(), band = ac.createBiquadFilter(), wv = ac.createGain(), lfo = ac.createOscillator(), depth = ac.createGain();
+    wind.buffer = buf; wind.loop = true; band.type = 'bandpass'; band.frequency.value = 420; band.Q.value = 1.2; wv.gain.value = .012;
+    lfo.frequency.value = .09; depth.gain.value = 180; lfo.connect(depth); depth.connect(band.frequency);
+    wind.connect(band); band.connect(wv); wv.connect(ac.destination); wind.start(); lfo.start();
   }
   function play() {
     while (next < ac.currentTime + 1) {
-      var n = tune[step], half = .2, len = n[1] * half;
-      note(n[0], next, len + .5, .1, 'sine'); note(n[0] * 2, next, len * .8, .025, 'sine'); note(n[0] * 2.76, next, .25, .012, 'sine');
-      for (var i = 0; i < n[1]; i++, beat++) {
-        var t = next + i * half, ch = chords[Math.floor(beat / 8) % chords.length];
-        if (beat % 4 === 0) note(ch[0], t, .5, .09, 'triangle');
-        else if (beat % 4 === 2) { note(ch[1], t, .3, .025, 'triangle'); note(ch[2], t, .3, .025, 'triangle'); note(ch[3], t, .3, .025, 'triangle'); }
-        note(beat % 2 ? 5200 : 6300, t, .06, beat % 2 ? .006 : .003, 'triangle');
+      var ch = chords[bar % 4], mel = box[bar % 4];
+      note(ch[0], next, .8, 4.6, .06);
+      for (var k = 1; k < 4; k++) note(ch[k], next, 1.4, 4.8, .022, 'triangle');
+      for (var i = 0; i < 8; i++) if (i % 2 === 0 || mel[i]) {
+        var f = ch[mel[i] || 1] * 2, t = next + i * .5;
+        note(f, t, .01, 2.2, .05); note(f * 3, t, .01, .5, .005);
       }
-      next += len; step = (step + 1) % tune.length; if (!step) { beat = 0; next += 1; }
+      next += 4; bar++;
     }
   }
   var muted = false;
   try { muted = localStorage.getItem('mxMute') === '1'; } catch (e) {}
   function start() {
     if (timer) return;
-    ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); next = ac.currentTime + .05; step = 0; beat = 0; setup();
+    ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); next = ac.currentTime + .05; setup();
     play(); timer = setInterval(play, 200);
   }
   function stop() { if (timer) { clearInterval(timer); timer = null; ac.close(); } }
